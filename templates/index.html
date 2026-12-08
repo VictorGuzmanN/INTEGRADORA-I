@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Integradora I</title>
+
+    <!-- Configuración PWA para Android, Chrome y Edge -->
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#000000">
+
+    <!-- Configuración PWA obligatoria para iPhone / iOS (Safari) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Integradora">
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+
+    <!-- Estilos básicos adaptables a pantalla de celular -->
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .contenedor {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 420px;
+        }
+        h1 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            color: #1a1a1a;
+            text-align: center;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px; /* Evita que iOS haga zoom automático al tocar el campo */
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #000000;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:active {
+            opacity: 0.85;
+        }
+        .resultado {
+            margin-top: 18px;
+            padding: 12px;
+            background-color: #eef2ff;
+            border-left: 4px solid #000000;
+            border-radius: 6px;
+            color: #1a1a1a;
+            word-wrap: break-word;
+        }
+    </style>
+
+    <!-- Registro del Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/static/sw.js')
+                    .catch(err => console.error('Error al registrar Service Worker:', err));
+            });
+        }
+    </script>
+</head>
+<body>
+    <div class="contenedor">
+        <h1>Integradora I</h1>
+
+        <form method="POST">
+            <input type="text" name="entrada" placeholder="Escribe algo..." required>
+            <button type="submit">Ejecutar</button>
+        </form>
+
+        {% if resultado %}
+            <div class="resultado">
+                <strong>Resultado:</strong> {{ resultado }}
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

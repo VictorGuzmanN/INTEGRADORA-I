@@ -1,0 +1,84 @@
+INICIO Algoritmo_Autenticacion_RBAC
+    LEER usuario_ingresado, password_ingresada
+    SI usuario_ingresado = "" O password_ingresada = "" ENTONCES
+        MOSTRAR "Error: Todos los campos son obligatorios"
+        RETORNAR Falso
+    FIN SI
+
+    registro_bd <- CONSULTAR_SQL("SELECT id, password_hash, rol FROM usuarios WHERE username = %s", usuario_ingresado)
+
+    SI registro_bd ES NULO ENTONCES
+        MOSTRAR "Error: Usuario o contraseña incorrectos"
+        RETORNAR Falso
+    FIN SI
+
+    SI VERIFICAR_HASH(password_ingresada, registro_bd.password_hash) = Verdadero ENTONCES
+        SEGUN registro_bd.rol HACER
+            CASO "Total":
+                CARGAR_INTERFAZ(modulos=["Pacientes", "Doctores", "Tratamientos", "Usuarios"])
+            CASO "Doctor":
+                CARGAR_INTERFAZ(modulos=["Pacientes", "Tratamientos"])
+            CASO "Paciente":
+                CARGAR_INTERFAZ(modulos=["Mi_Historial"], solo_lectura=Verdadero)
+        FIN SEGUN
+        RETORNAR Verdadero
+    SINO
+        MOSTRAR "Error: Usuario o contraseña incorrectos"
+        RETORNAR Falso
+    FIN SI
+FIN
+
+
+
+INICIO Algoritmo_Validar_Paciente
+    LEER nombre, ap_paterno, telefono, tipo_sangre, estado_clinico
+    ESTADOS_VALIDOS <- ["Registrado", "Diagnosticado", "En_Tratamiento", "En_Seguimiento", "Egresado", "Reingresado"]
+
+    SI TRIM(nombre) = "" O TRIM(ap_paterno) = "" ENTONCES
+        MOSTRAR "Error: Nombre y apellido paterno son obligatorios"
+        RETORNAR Falso
+    FIN SI
+
+    SI ES_NUMERICO(telefono) = Falso O LONGITUD(telefono) <> 10 ENTONCES
+        MOSTRAR "Error: El teléfono debe contener exactamente 10 dígitos numéricos"
+        RETORNAR Falso
+    FIN SI
+
+    SI estado_clinico NO ESTA EN ESTADOS_VALIDOS ENTONCES
+        MOSTRAR "Error: Estado clínico no permitido"
+        RETORNAR Falso
+    FIN SI
+
+    EJECUTAR_INSERT_PARAMETRIZADO(nombre, ap_paterno, telefono, tipo_sangre, estado_clinico)
+    MOSTRAR "Éxito: Paciente registrado correctamente"
+    RETORNAR Verdadero
+FIN
+
+
+
+
+INICIO Algoritmo_Eliminar_Seguro
+    LEER id_seleccionado, tabla_destino
+    SI id_seleccionado ES NULO ENTONCES
+        MOSTRAR "Advertencia: Seleccione un registro de la tabla antes de eliminar"
+        RETORNAR Falso
+    FIN SI
+
+    confirmacion <- DIALOGO_MODAL_SI_NO("¿Está seguro de eliminar permanentemente el registro seleccionado?")
+
+    SI confirmacion = Falso ENTONCES
+        MOSTRAR "Operación cancelada por el usuario"
+        RETORNAR Falso
+    FIN SI
+
+    INTENTAR
+        EJECUTAR_DELETE_PARAMETRIZADO(tabla_destino, id_seleccionado)
+        REFRESCAR_TABLA_TREEVIEW()
+        LIMPIAR_FORMULARIO()
+        MOSTRAR "Registro eliminado correctamente"
+        RETORNAR Verdadero
+    CAPTURAR ErrorIntegridadReferencial
+        MOSTRAR "Error: No se puede eliminar el registro porque tiene historial clínico vinculado"
+        RETORNAR Falso
+    FIN INTENTAR
+FIN
